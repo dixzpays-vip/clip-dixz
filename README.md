@@ -4,12 +4,12 @@ Editor klip vertikal 9:16 (1080x1920) yang jalan 100% di browser HP. Tidak ada s
 
 ## Fitur
 
-- **3 template**: Hitam (judul + gradasi hitam), Blur (video melebar dengan latar blur dan bayangan), Kartu (khusus foto).
+- **4 template**: Hitam (judul + gradasi hitam), Blur (video melebar dengan latar blur dan bayangan), Kartu (khusus foto, gradasi hitam dan blur profil bisa diatur), Berita (khusus foto).
 - **Teks judul** banyak baris, warna per baris, pilihan font, upload font sendiri (disimpan di HP).
 - **Potong, putar, balik** foto dan video.
 - **Warna**: 8 preset, terang, kontras, warna, sepia, abu-abu, rona, vignette.
 - **Elemen tambahan** di semua template: teks, foto, kotak, bulat, stiker emoji, lengkap dengan bayangan, bingkai, sudut, putar, opasitas.
-- **Seri**: beberapa foto jadi satu video, dengan durasi, transisi, gerak foto, dan musik.
+- **Template Berita**: foto + kutipan berita rata kanan. Tempel paragraf, baris dipotong dan ukuran disesuaikan otomatis. Ada teks sumber di kiri bawah.
 - Undo dan redo, riwayat hasil, brand (nama dan foto profil), tema terang dan gelap.
 
 ## Struktur
@@ -21,9 +21,9 @@ js/fonts.js         daftar font bawaan
 js/mux.js           penulis file MP4
 js/demux.js         pembaca MP4 dan decoder video
 js/core.js          state, renderer kanvas (satu renderer untuk pratinjau dan ekspor)
-js/export.js        encoder video dan audio (WebCodecs), ekspor seri
+js/export.js        encoder video dan audio (WebCodecs)
 js/ui.js            navigasi, editor, potong, elemen, hasil
-js/ui2.js           warna, undo, seri, beranda, setelan
+js/ui2.js           warna, undo, beranda, setelan
 assets/fonts/       file font (lisensi di bawah)
 assets/avatar.jpg   foto profil bawaan
 vercel.json         pengaturan cache dan header untuk Vercel
@@ -59,7 +59,7 @@ Vercel memakai HTTPS, jadi fitur WebCodecs jalan.
 
 - Chrome atau Edge terbaru (Android atau desktop). Ekspor MP4 memakai WebCodecs (`VideoEncoder`, `VideoDecoder`, `AudioEncoder`).
 - Safari dan Firefox bisa membuka editor, tapi ekspor video bisa gagal atau filter warna tidak tampil, karena dukungan WebCodecs dan `ctx.filter` belum lengkap.
-- Template Kartu hanya untuk foto. Seri hanya untuk foto.
+- Template Kartu dan Berita hanya untuk foto.
 
 ## Catatan teknis
 
