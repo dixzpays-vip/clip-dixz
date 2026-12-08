@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#14103a">
+<title>Clip Maker</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+<section data-page="beranda" class="scroll home">
+  <div class="hero"><i class="ref">REF: CLP-2026</i>
+    <h1>Clip<br>Maker</h1><hr><p class="sub">Editor klip 9:16 untuk HP</p>
+    <div class="row"><button type="button" class="primary" data-go="editor">Mulai</button><button type="button" data-go="seri">Seri foto</button></div>
+    <div class="heroSide"><span class="barcode"></span><div class="note"><b>SPEK</b><span>1080x1920<br>30 FPS MP4</span></div></div>
+  </div>
+  <div class="stats"><div>Template<b>3</b></div><div>Filter<b>8</b></div><div>Slide<b id="statSeri">1</b></div><div>Hasil<b id="statOut">0</b></div></div>
+  <p class="label">Fitur</p>
+  <div class="grid2">
+    <button type="button" class="feat" data-go="editor"><span class="tb"><b>FTR-01</b></span><span class="wb"><svg class="px " viewBox="0 0 12 9" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="currentColor"/><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="3" y="2" width="6" height="1" fill="currentColor"/><rect x="2" y="3" width="8" height="1" fill="currentColor"/><rect x="1" y="4" width="10" height="1" fill="currentColor"/><rect x="1" y="5" width="10" height="1" fill="currentColor"/><rect x="1" y="6" width="4" height="1" fill="currentColor"/><rect x="7" y="6" width="4" height="1" fill="currentColor"/><rect x="1" y="7" width="4" height="1" fill="currentColor"/><rect x="7" y="7" width="4" height="1" fill="currentColor"/><rect x="1" y="8" width="4" height="1" fill="currentColor"/><rect x="7" y="8" width="4" height="1" fill="currentColor"/></svg><span class="tx"><b>Template</b>3 gaya sesuai referensi.</span></span></button>
+    <button type="button" class="feat" data-go="editor:warna"><span class="tb"><b>FTR-02</b></span><span class="wb"><svg class="px " viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="11" height="1" fill="currentColor"/><rect x="3" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="2" height="1" fill="currentColor"/><rect x="0" y="4" width="11" height="1" fill="currentColor"/><rect x="7" y="5" width="2" height="1" fill="currentColor"/><rect x="7" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="8" width="11" height="1" fill="currentColor"/><rect x="1" y="9" width="2" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/></svg><span class="tx"><b>Warna</b>Filter, vignette, putar.</span></span></button>
+    <button type="button" class="feat" data-go="editor:tambah"><span class="tb"><b>FTR-03</b></span><span class="wb"><svg class="px " viewBox="0 0 12 11" aria-hidden="true"><rect x="9" y="0" width="2" height="1" fill="currentColor"/><rect x="8" y="1" width="4" height="1" fill="currentColor"/><rect x="7" y="2" width="4" height="1" fill="currentColor"/><rect x="6" y="3" width="4" height="1" fill="currentColor"/><rect x="5" y="4" width="4" height="1" fill="currentColor"/><rect x="4" y="5" width="4" height="1" fill="currentColor"/><rect x="3" y="6" width="4" height="1" fill="currentColor"/><rect x="2" y="7" width="4" height="1" fill="currentColor"/><rect x="1" y="8" width="4" height="1" fill="currentColor"/><rect x="1" y="9" width="3" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/></svg><span class="tx"><b>Elemen</b>Teks, foto, bentuk, stiker.</span></span></button>
+    <button type="button" class="feat" data-go="seri"><span class="tb"><b>FTR-04</b></span><span class="wb"><svg class="px " viewBox="0 0 12 7" aria-hidden="true"><rect x="3" y="0" width="7" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="9" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="7" height="1" fill="currentColor"/><rect x="9" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="9" y="3" width="1" height="1" fill="currentColor"/><rect x="1" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="3" height="1" fill="currentColor"/><rect x="1" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="7" height="1" fill="currentColor"/></svg><span class="tx"><b>Seri</b>3 foto jadi 1 video.</span></span></button>
+  </div>
+  <p class="label">Pilih template</p>
+  <div class="tpls">
+    <button type="button" class="tpl" id="card-hitam"><span class="tb"><b>TPL-01</b></span><span class="pnl"><canvas id="thumb-hitam" width="216" height="384"></canvas><span class="tag">Hitam</span></span><span class="src"><i>9:16</i><i>PNG/MP4</i></span><span class="nm">Judul dengan gradasi hitam.</span></button>
+    <button type="button" class="tpl" id="card-blur"><span class="tb"><b>TPL-02</b></span><span class="pnl"><canvas id="thumb-blur" width="216" height="384"></canvas><span class="tag">Blur</span></span><span class="src"><i>9:16</i><i>PNG/MP4</i></span><span class="nm">Video melebar, latar blur.</span></button>
+    <button type="button" class="tpl" id="card-kartu"><span class="tb"><b>TPL-03</b></span><span class="pnl"><canvas id="thumb-kartu" width="216" height="384"></canvas><span class="tag">Kartu</span></span><span class="src"><i>9:16</i><i>PNG/MP4</i></span><span class="nm">Khusus foto, bentuk kartu.</span></button>
+  </div>
+  <div class="links"><button type="button" data-go="setelan">Brand</button><button type="button" data-go="setelan">Tema</button><button type="button" data-go="hasil">Hasil</button></div>
+  <div class="grid2">
+    <div class="win "><div class="tb"><b>Riwayat</b></div><div class="wb"><div class="hist" id="hist"></div></div></div>
+    <div class="win "><div class="tb"><b>Tips</b></div><div class="wb"><ol class="tips"><li>Geser dan cubit di pratinjau.</li><li>Ketuk tab lagi untuk memperbesar pratinjau.</li><li>Seri: pakai foto saja.</li></ol></div></div>
+  </div>
+  <p class="foot">Dibuat di HP kamu / tanpa unggah</p>
+</section>
+
+<section data-page="editor" hidden>
+  <div class="top"><button type="button" id="tplName">Template</button><button type="button" class="icon" id="undo" aria-label="Batalkan">&#8630;</button><button type="button" class="icon" id="redo" aria-label="Ulangi">&#8631;</button><span class="grow" id="slideLabel">Geser dan cubit di pratinjau</span></div>
+  <div class="view"><canvas id="stage" width="1080" height="1920" aria-label="Pratinjau"></canvas></div>
+  <div id="transport" hidden><button type="button" id="play">Putar</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Waktu" style="flex:1;min-width:0"><span class="mute" id="time"></span></div>
+  <div class="tools" role="tablist"><button type="button" data-tool="media" aria-selected="true">Media</button><button type="button" data-tool="atur" aria-selected="false">Atur</button><button type="button" data-tool="teks" aria-selected="false">Teks</button><button type="button" data-tool="warna" aria-selected="false">Warna</button><button type="button" data-tool="tambah" aria-selected="false">Tambah</button></div>
+  <div id="panel">
+    <div data-panel="media">
+      <div class="row"><label class="btn primary">Pilih file<input type="file" id="file" accept="video/*,image/*"></label><button type="button" id="cropOpen">Potong</button><span class="mute" id="fileName" style="flex:1">Belum ada file</span></div>
+      <div class="row"><button type="button" id="rot">&#10227; Putar 90&deg;</button><button type="button" id="flip">&#8646; Balik</button></div>
+      <div class="group" data-only="hitam blur">
+        <div class="row line"><span>Tinggi</span><input type="range" id="pos" min="-1200" max="1200" value="0" aria-label="Tinggi"><span class="mute" id="posVal"></span></div>
+        <div class="row"><button type="button" id="up">&#9650; Naik</button><button type="button" id="down">&#9660; Turun</button><button type="button" id="reset">Standar</button></div>
+        <div class="row line" data-only="blur"><span>Samping</span><input type="range" id="posx" min="0" max="0" value="0" aria-label="Samping"><span class="mute" id="posxVal"></span></div>
+      </div>
+      <p class="mute" data-only="kartu">Geser foto di pratinjau untuk mengatur posisinya di dalam kartu. Cubit untuk zoom.</p>
+    </div>
+    <div data-panel="atur" hidden>
+      <div class="group" data-only="hitam"><div class="row line"><span>Hitam</span><input type="range" id="black" min="-700" max="600" value="0" aria-label="Hitam"><span class="mute" id="blackVal"></span></div><p class="mute">Kiri untuk menaikkan area hitam, kanan untuk menurunkan.</p></div>
+      <div class="group" data-only="blur"><div class="row line"><span>Zoom</span><input type="range" id="zoom" min="100" max="300" value="124" aria-label="Zoom"><span class="mute" id="zoomVal"></span></div><div class="row line"><span>Blur</span><input type="range" id="blur" min="0" max="200" value="100" aria-label="Blur"><span class="mute" id="blurVal"></span></div><div class="row line"><span>Bayangan</span><input type="range" id="shadow" min="0" max="100" value="50" aria-label="Bayangan"><span class="mute" id="shadowVal"></span></div></div>
+      <div class="group" data-only="kartu"><div class="row line"><span>Zoom foto</span><input type="range" id="czoom" min="100" max="300" value="100" aria-label="Zoom foto"><span class="mute" id="czoomVal"></span></div><div class="row line"><span>Blur latar</span><input type="range" id="cblur" min="0" max="200" value="90" aria-label="Blur latar"><span class="mute" id="cblurVal"></span></div><div class="row line"><span>Bayangan</span><input type="range" id="cshadow" min="0" max="100" value="85" aria-label="Bayangan"><span class="mute" id="cshadowVal"></span></div><label class="row"><input type="checkbox" id="cfade"> Gradasi hitam di bawah foto</label>
+        <div class="row wrap"><label class="btn ">Foto latar lain<input type="file" id="bgFile" accept="image/*"></label><button type="button" id="bgClear" hidden>Pakai foto utama</button></div></div>
+      <div class="row"><button type="button" id="aturReset">Kembalikan standar</button></div>
+    </div>
+    <div data-panel="teks" hidden>
+      <label class="row"><input type="checkbox" id="textOn"> Tampilkan judul</label>
+      <textarea id="text" aria-label="Judul, satu baris per Enter" spellcheck="false" style="text-transform:uppercase"></textarea>
+      <p class="label">Gaya font</p>
+      <div class="chips" id="titleFonts"></div>
+      <div id="colors" class="group"></div>
+      <div class="row line"><span>Posisi</span><input type="range" id="tpos" min="-1050" max="650" value="0" aria-label="Posisi"><span class="mute" id="tposVal"></span></div>
+      <div class="row line"><span>Ukuran</span><input type="range" id="size" min="50" max="180" value="100" aria-label="Ukuran"><span class="mute" id="sizeVal"></span></div>
+      <div class="row line"><span>Tebal</span><input type="range" id="tbold" min="-15" max="40" value="0" aria-label="Tebal"><span class="mute" id="tboldVal"></span></div>
+      <div class="row line"><span>Jarak</span><input type="range" id="tls" min="-30" max="40" value="0" aria-label="Jarak"><span class="mute" id="tlsVal"></span></div>
+      <div class="row line"><span>Bayangan</span><input type="range" id="tsh" min="0" max="100" value="0" aria-label="Bayangan"><span class="mute" id="tshVal"></span></div>
+      <div class="row wrap"><button type="button" id="textReset">Standar</button><label class="btn ">Tambah font sendiri<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label></div>
+    </div>
+    <div data-panel="warna" hidden>
+      <p class="label">Preset</p>
+      <div class="chips" id="presets"><button type="button" class="chip" data-v="normal">Normal</button><button type="button" class="chip" data-v="hangat">Hangat</button><button type="button" class="chip" data-v="dingin">Dingin</button><button type="button" class="chip" data-v="hitamputih">Hitam putih</button><button type="button" class="chip" data-v="sinematik">Sinema</button><button type="button" class="chip" data-v="vivid">Vivid</button><button type="button" class="chip" data-v="pudar">Pudar</button><button type="button" class="chip" data-v="kuno">Kuno</button></div>
+      <div class="row line"><span>Terang</span><input type="range" id="fbright" min="50" max="150" value="100" aria-label="Terang"><span class="mute" id="fbrightVal"></span></div><div class="row line"><span>Kontras</span><input type="range" id="fcontrast" min="50" max="150" value="100" aria-label="Kontras"><span class="mute" id="fcontrastVal"></span></div><div class="row line"><span>Warna</span><input type="range" id="fsat" min="0" max="200" value="100" aria-label="Warna"><span class="mute" id="fsatVal"></span></div>
+      <div class="row line"><span>Sepia</span><input type="range" id="fsepia" min="0" max="100" value="0" aria-label="Sepia"><span class="mute" id="fsepiaVal"></span></div><div class="row line"><span>Abu-abu</span><input type="range" id="fgray" min="0" max="100" value="0" aria-label="Abu-abu"><span class="mute" id="fgrayVal"></span></div><div class="row line"><span>Rona</span><input type="range" id="fhue" min="-180" max="180" value="0" aria-label="Rona"><span class="mute" id="fhueVal"></span></div><div class="row line"><span>Vignette</span><input type="range" id="fvig" min="0" max="100" value="0" aria-label="Vignette"><span class="mute" id="fvigVal"></span></div>
+      <div class="row"><button type="button" id="fxReset">Reset warna</button></div>
+    </div>
+    <div data-panel="tambah" hidden>
+      <div class="row wrap"><button type="button" class="primary" id="addText">+ Teks</button><label class="btn ">+ Foto<input type="file" id="addImage" accept="image/*"></label><button type="button" id="addRect">+ Kotak</button><button type="button" id="addOval">+ Bulat</button></div>
+      <div class="emoji" id="emoji"><button type="button" data-e="🔥">🔥</button><button type="button" data-e="😂">😂</button><button type="button" data-e="😱">😱</button><button type="button" data-e="❤️">❤️</button><button type="button" data-e="👍">👍</button><button type="button" data-e="👏">👏</button><button type="button" data-e="💯">💯</button><button type="button" data-e="⭐">⭐</button><button type="button" data-e="⚠️">⚠️</button><button type="button" data-e="✅">✅</button><button type="button" data-e="❌">❌</button><button type="button" data-e="👀">👀</button><button type="button" data-e="🙏">🙏</button><button type="button" data-e="😢">😢</button><button type="button" data-e="🚨">🚨</button><button type="button" data-e="📢">📢</button></div>
+      <p class="mute" id="layerHint">Tambahkan teks, foto, bentuk, atau stiker, lalu geser di pratinjau.</p>
+      <div class="chips" id="layerList"></div>
+      <div class="group" id="layerEdit" hidden>
+        <details class="fold" open><summary>Gaya</summary><div>
+          <div class="group" id="isText">
+            <textarea id="ltext" aria-label="Isi teks" style="height:56px"></textarea>
+            <div class="row"><span>Warna</span><input type="color" id="lcolor" aria-label="Warna teks"></div>
+            <div class="chips" id="layerFonts"></div>
+            <div class="chips" id="lalign"><button type="button" class="chip" data-v="left">Kiri</button><button type="button" class="chip" data-v="center">Tengah</button><button type="button" class="chip" data-v="right">Kanan</button></div>
+            <div class="row"><label class="row"><input type="checkbox" id="lbox"> Kotak latar</label><input type="color" id="lboxColor" aria-label="Warna kotak"></div>
+            <div class="row line"><span>Tepi</span><input type="range" id="lsw" min="0" max="30" value="0" aria-label="Tepi"><span class="mute" id="lswVal"></span></div><div class="row"><span>Warna tepi</span><input type="color" id="lsc" aria-label="Warna garis tepi"></div>
+          </div>
+          <div class="group" id="isShape"><div class="row"><span>Warna isi</span><input type="color" id="lfill" aria-label="Warna isi"></div><div class="row line"><span>Tinggi</span><input type="range" id="lhr" min="20" max="300" value="100" aria-label="Tinggi"><span class="mute" id="lhrVal"></span></div></div>
+          <div class="group" id="isImage"><label class="row"><input type="checkbox" id="lsq"> Potong persegi</label><label class="row"><input type="checkbox" id="lflip"> Balik</label></div>
+        </div></details>
+        <details class="fold" id="fBentuk"><summary>Bentuk dan tepi</summary><div>
+          <div class="row line"><span>Sudut</span><input type="range" id="lrad" min="0" max="100" value="0" aria-label="Sudut"><span class="mute" id="lradVal"></span></div><div class="row line"><span>Bingkai</span><input type="range" id="lbw" min="0" max="40" value="0" aria-label="Bingkai"><span class="mute" id="lbwVal"></span></div><div class="row"><span>Warna bingkai</span><input type="color" id="lbc" aria-label="Warna bingkai"></div>
+        </div></details>
+        <details class="fold"><summary>Bayangan</summary><div>
+          <div class="row line"><span>Kekuatan</span><input type="range" id="lsh" min="0" max="100" value="0" aria-label="Kekuatan"><span class="mute" id="lshVal"></span></div><div class="row line"><span>Blur</span><input type="range" id="lshb" min="0" max="80" value="20" aria-label="Blur"><span class="mute" id="lshbVal"></span></div><div class="row line"><span>Jarak</span><input type="range" id="lshd" min="-40" max="80" value="8" aria-label="Jarak"><span class="mute" id="lshdVal"></span></div>
+        </div></details>
+        <details class="fold" open><summary>Ukuran dan posisi</summary><div>
+          <div class="row line"><span>Ukuran</span><input type="range" id="lsize" min="20" max="220" value="72" aria-label="Ukuran"><span class="mute" id="lsizeVal"></span></div><div class="row line"><span>Putar</span><input type="range" id="lrot" min="-180" max="180" value="0" aria-label="Putar"><span class="mute" id="lrotVal"></span></div><div class="row line"><span>Opasitas</span><input type="range" id="lop" min="10" max="100" value="100" aria-label="Opasitas"><span class="mute" id="lopVal"></span></div>
+          <div class="row wrap"><button type="button" id="lcenter">Tengahkan</button><button type="button" id="ldup">Gandakan</button><button type="button" id="lfront">Ke depan</button><button type="button" class="danger" id="ldel">Hapus</button></div>
+        </div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-page="seri" class="scroll" hidden>
+  <h1>Seri foto</h1>
+  <p class="mute">Gabungkan beberapa foto jadi satu video. Tiap slide punya template, teks, dan efek sendiri.</p>
+  <div class="strip" id="strip"></div>
+  <div class="row wrap"><button type="button" class="primary" id="sAdd">+ Slide</button><button type="button" id="sDup">Gandakan</button><button type="button" id="sLeft">&#9664;</button><button type="button" id="sRight">&#9654;</button><button type="button" class="danger" id="sDel">Hapus</button></div>
+  <div class="win "><div class="tb"><b>Slide ini</b></div><div class="wb"><button type="button" class="primary" id="sEdit">Edit slide ini</button><div class="row line"><span>Durasi</span><input type="range" id="sdur" min="10" max="100" value="30" aria-label="Durasi"><span class="mute" id="sdurVal"></span></div><p class="label">Transisi masuk</p><div class="chips" id="strans"><button type="button" class="chip" data-v="cut">Potong</button><button type="button" class="chip" data-v="fade">Pudar</button><button type="button" class="chip" data-v="slide">Geser</button><button type="button" class="chip" data-v="zoom">Zoom</button></div><p class="label">Gerak foto</p><div class="chips" id="skb"><button type="button" class="chip" data-v="none">Diam</button><button type="button" class="chip" data-v="in">Zoom masuk</button><button type="button" class="chip" data-v="out">Zoom keluar</button></div></div></div>
+  <div class="win "><div class="tb"><b>Musik</b></div><div class="wb"><div class="row"><label class="btn ">Pilih musik<input type="file" id="musicFile" accept="audio/*,video/*"></label><button type="button" id="musicClear" hidden>Hapus</button><span class="mute" id="musicName" style="flex:1">Tanpa musik</span></div><div class="row line"><span>Volume</span><input type="range" id="mvol" min="0" max="100" value="80" aria-label="Volume"><span class="mute" id="mvolVal"></span></div></div></div>
+  <div class="seriTop"><canvas id="seriView" width="270" height="480"></canvas><div class="group"><button type="button" class="hot" id="sPlay">&#9654; Putar seri</button><p class="mute" id="seriInfo"></p><button type="button" data-go="hasil">Ke Hasil</button></div></div>
+</section>
+
+<section data-page="setelan" class="scroll" hidden>
+  <h1>Setelan</h1>
+  <div class="win "><div class="tb"><b>Brand</b></div><div class="wb"><div class="row"><canvas id="avatarView" width="160" height="160"></canvas><label class="btn ">Ganti foto profil<input type="file" id="avatarFile" accept="image/*"></label></div>
+    <label for="bname">Nama akun</label><input type="text" id="bname" maxlength="30">
+    <label class="row"><input type="checkbox" id="bheader"> Tampilkan profil di atas kartu</label><label class="row"><input type="checkbox" id="bcenter"> Tampilkan foto bulat di tengah</label>
+    <p class="mute">Dipakai di template Kartu Foto kalau dinyalakan.</p></div></div>
+  <div class="win "><div class="tb"><b>Tampilan</b></div><div class="wb"><p class="label">Tema</p><div class="chips" id="themes"><button type="button" class="chip" data-v="light">Terang</button><button type="button" class="chip" data-v="dark">Gelap</button></div></div></div>
+  <div class="win "><div class="tb"><b>Data</b></div><div class="wb"><p class="mute">Brand, font, dan riwayat disimpan di HP ini. Foto dan video tidak pernah diunggah.</p><button type="button" class="danger" id="wipe">Hapus data tersimpan</button></div></div>
+</section>
+
+<section data-page="hasil" class="scroll" hidden>
+  <h1>Hasil</h1>
+  <div class="win "><div class="tb"><b>Ekspor</b></div><div class="wb"><div class="group" id="videoOnly"><label for="quality">Kualitas video</label><select id="quality"><option value="10000000">Tinggi</option><option value="6000000">Sedang (file lebih kecil)</option></select></div>
+    <button type="button" class="primary" id="export">Buat file</button>
+    <button type="button" id="frame">Simpan tampilan sekarang sebagai gambar</button>
+    <div class="row" id="progress" hidden><progress id="bar" max="1" value="0"></progress><button type="button" id="cancel">Batalkan</button></div>
+    <p class="mute" id="status" role="status">Ukuran 1080x1920 (9:16), diproses di HP kamu.</p></div></div>
+  <div id="results" class="group"></div>
+</section>
+<nav><button type="button" data-nav="beranda"><svg class="px " viewBox="0 0 12 9" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="currentColor"/><rect x="4" y="1" width="4" height="1" fill="currentColor"/><rect x="3" y="2" width="6" height="1" fill="currentColor"/><rect x="2" y="3" width="8" height="1" fill="currentColor"/><rect x="1" y="4" width="10" height="1" fill="currentColor"/><rect x="1" y="5" width="10" height="1" fill="currentColor"/><rect x="1" y="6" width="4" height="1" fill="currentColor"/><rect x="7" y="6" width="4" height="1" fill="currentColor"/><rect x="1" y="7" width="4" height="1" fill="currentColor"/><rect x="7" y="7" width="4" height="1" fill="currentColor"/><rect x="1" y="8" width="4" height="1" fill="currentColor"/><rect x="7" y="8" width="4" height="1" fill="currentColor"/></svg>Beranda</button><button type="button" data-nav="editor"><svg class="px " viewBox="0 0 12 11" aria-hidden="true"><rect x="9" y="0" width="2" height="1" fill="currentColor"/><rect x="8" y="1" width="4" height="1" fill="currentColor"/><rect x="7" y="2" width="4" height="1" fill="currentColor"/><rect x="6" y="3" width="4" height="1" fill="currentColor"/><rect x="5" y="4" width="4" height="1" fill="currentColor"/><rect x="4" y="5" width="4" height="1" fill="currentColor"/><rect x="3" y="6" width="4" height="1" fill="currentColor"/><rect x="2" y="7" width="4" height="1" fill="currentColor"/><rect x="1" y="8" width="4" height="1" fill="currentColor"/><rect x="1" y="9" width="3" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/></svg>Editor</button><button type="button" data-nav="seri"><svg class="px " viewBox="0 0 12 7" aria-hidden="true"><rect x="3" y="0" width="7" height="1" fill="currentColor"/><rect x="3" y="1" width="1" height="1" fill="currentColor"/><rect x="9" y="1" width="1" height="1" fill="currentColor"/><rect x="1" y="2" width="7" height="1" fill="currentColor"/><rect x="9" y="2" width="1" height="1" fill="currentColor"/><rect x="1" y="3" width="1" height="1" fill="currentColor"/><rect x="7" y="3" width="1" height="1" fill="currentColor"/><rect x="9" y="3" width="1" height="1" fill="currentColor"/><rect x="1" y="4" width="1" height="1" fill="currentColor"/><rect x="7" y="4" width="3" height="1" fill="currentColor"/><rect x="1" y="5" width="1" height="1" fill="currentColor"/><rect x="7" y="5" width="1" height="1" fill="currentColor"/><rect x="1" y="6" width="7" height="1" fill="currentColor"/></svg>Seri</button><button type="button" data-nav="setelan"><svg class="px " viewBox="0 0 11 11" aria-hidden="true"><rect x="0" y="0" width="11" height="1" fill="currentColor"/><rect x="3" y="1" width="2" height="1" fill="currentColor"/><rect x="3" y="2" width="2" height="1" fill="currentColor"/><rect x="0" y="4" width="11" height="1" fill="currentColor"/><rect x="7" y="5" width="2" height="1" fill="currentColor"/><rect x="7" y="6" width="2" height="1" fill="currentColor"/><rect x="0" y="8" width="11" height="1" fill="currentColor"/><rect x="1" y="9" width="2" height="1" fill="currentColor"/><rect x="1" y="10" width="2" height="1" fill="currentColor"/></svg>Setelan</button><button type="button" data-nav="hasil"><svg class="px " viewBox="0 0 11 10" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="currentColor"/><rect x="5" y="1" width="1" height="1" fill="currentColor"/><rect x="5" y="2" width="1" height="1" fill="currentColor"/><rect x="5" y="3" width="1" height="1" fill="currentColor"/><rect x="2" y="4" width="7" height="1" fill="currentColor"/><rect x="3" y="5" width="5" height="1" fill="currentColor"/><rect x="4" y="6" width="3" height="1" fill="currentColor"/><rect x="5" y="7" width="1" height="1" fill="currentColor"/><rect x="0" y="9" width="11" height="1" fill="currentColor"/></svg>Hasil</button></nav>
+</div>
+<div id="cropper" role="dialog" aria-label="Potong media" hidden>
+  <div class="top"><h1>Potong</h1><span class="grow" id="cropInfo"></span></div>
+  <div id="cropStage"><div id="cropArea"><canvas id="cropCanvas"></canvas><div id="cropBox"><i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i></div></div></div>
+  <div class="chips" id="ratios"></div>
+  <div class="row"><button type="button" id="cropCancel" style="flex:1">Batal</button><button type="button" id="cropReset" style="flex:1">Reset</button><button type="button" class="primary" id="cropApply" style="flex:1">Pakai</button></div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/fonts.js"></script>
+<script src="js/mux.js"></script>
+<script src="js/demux.js"></script>
+<script src="js/core.js"></script>
+<script src="js/export.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ui2.js"></script>
+</body>
+</html>
