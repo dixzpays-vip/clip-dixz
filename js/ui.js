@@ -14,7 +14,7 @@ function setZoom(z) {
   S.y = S.defY + move; setX(S.x);
 }
 function resetPosition() {
-  S.x = 0; Object.assign(S.card, { x: 0, y: 0, zoom: 1 });
+  S.x = 0; Object.assign(S.card, { x: 0, y: 0, zoom: 1 }); Object.assign(S.news, { x: 0, y: 0, zoom: 1 });
   if (S.media) {
     if (S.mode === 'blur') { S.zoom = defZoom(); S.defY = Math.round((H - fgSize()[1]) / 2); }
     else { const h = mediaH(); S.defY = h >= 1700 ? REF_SHIFT : Math.round((1100 - h) / 2); }
@@ -23,17 +23,16 @@ function resetPosition() {
 }
 
 /* ---------- navigasi ---------- */
+const photoOnly = () => S.mode === 'kartu' || S.mode === 'berita';
 function openPage(name) {
   if (S.busy && name !== 'hasil') return;
   S.page = name;
   document.querySelectorAll('[data-page]').forEach(p => p.hidden = p.dataset.page !== name);
   document.querySelectorAll('[data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === name ? 'page' : 'false'));
   if (name !== 'editor') S.media?.pause?.();
-  if (name !== 'seri') stopSeri?.();
   if (name === 'beranda') { thumbs(); homeInfo(); }
   if (name === 'editor') { drawText(); render(); syncUI(); }
-  if (name === 'seri') buildSeri();
-  if (name === 'hasil') { const ser = S.slides.length > 1, vid = ser || (S.kind === 'video' && S.mode !== 'kartu'); $('export').textContent = ser ? 'Buat video seri MP4' : vid ? 'Buat video MP4' : 'Buat gambar PNG'; $('videoOnly').hidden = !vid; $('frame').textContent = ser ? 'Simpan slide ini sebagai gambar' : 'Simpan tampilan sekarang sebagai gambar'; }
+  if (name === 'hasil') { const vid = S.kind === 'video' && !photoOnly(); $('export').textContent = vid ? 'Buat video MP4' : 'Buat gambar PNG'; $('videoOnly').hidden = !vid; $('frame').textContent = 'Simpan tampilan sekarang sebagai gambar'; }
 }
 function openTool(name) {
   const same = S.tool === name && !$('panel').hidden;
@@ -46,13 +45,14 @@ function openTool(name) {
 function setTemplate(mode) {
   S.mode = mode; resetPosition();
   $('text').value = T().text;
-  $('file').accept = mode === 'kartu' ? 'image/*' : 'video/*,image/*';
+  $('file').accept = mode === 'kartu' || mode === 'berita' ? 'image/*' : 'video/*,image/*';
+  $('text').style.textTransform = mode === 'berita' ? 'none' : 'uppercase';
   buildColors(); syncUI(); refresh();
-  if (mode === 'kartu' && S.kind === 'video') toast('Kartu Foto khusus foto. Pilih foto di menu Media.');
+  if (photoOnly() && S.kind === 'video') toast('Template ini khusus foto. Pilih foto di menu Media.');
 }
 // gambar kecil tiap template, memakai renderer yang sama
 function thumbs() {
-  const keep = { crop: S.crop, rot: S.rot, flip: S.flip, fx: S.fx, mode: S.mode, media: S.media, kind: S.kind, y: S.y, defY: S.defY, x: S.x, zoom: S.zoom, sel: S.sel, layers: S.layers, card: { ...S.card } };
+  const keep = { crop: S.crop, rot: S.rot, flip: S.flip, fx: S.fx, mode: S.mode, media: S.media, kind: S.kind, y: S.y, defY: S.defY, x: S.x, zoom: S.zoom, sel: S.sel, layers: S.layers, card: { ...S.card }, news: { ...S.news } };
   const sample = (w, h) => { const c = mk(w, h), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#2d6a72'); gr.addColorStop(1, '#d59a5c'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#f1d7bd'; g.beginPath(); g.arc(w / 2, h * .36, h * .13, 0, 7); g.fill(); g.fillStyle = '#243552'; g.beginPath(); g.ellipse(w / 2, h * .82, w * .22, h * .32, 0, 0, 7); g.fill(); return c; };
   S.layers = []; S.sel = null; S.rot = 0; S.flip = false; S.fx = { ...FX0 }; if (S.kind !== 'image') S.crop = null;
   for (const mode of Object.keys(NAMES)) {
@@ -63,7 +63,7 @@ function thumbs() {
     render(full.getContext('2d')); g.drawImage(full, 0, 0, c.width, c.height);
     $(`card-${mode}`).setAttribute('aria-pressed', mode === keep.mode);
   }
-  const card = keep.card; delete keep.card; Object.assign(S, keep); Object.assign(S.card, card);
+  const card = keep.card, news = keep.news; delete keep.card; delete keep.news; Object.assign(S, keep); Object.assign(S.card, card); Object.assign(S.news, news);
   drawText();
 }
 
@@ -82,11 +82,17 @@ function syncUI() {
   slider('black', S.blackY, px(S.blackY));
   slider('czoom', Math.round(S.card.zoom * 100), `${Math.round(S.card.zoom * 100)}%`);
   slider('cblur', S.card.blur, `${S.card.blur}%`); slider('cshadow', S.card.shadow, `${S.card.shadow}%`);
+  slider('cfadeY', S.card.fadeY, px(S.card.fadeY)); slider('cheadFade', S.card.headFade, S.card.headFade ? `${S.card.headFade}%` : 'mati');
+  const N = S.news;
+  slider('nzoom', Math.round(N.zoom * 100), `${Math.round(N.zoom * 100)}%`); slider('nblur', N.blur, `${N.blur}%`); slider('nshadow', N.shadow, `${N.shadow}%`); slider('ndimbg', N.bgDim, `${N.bgDim}%`);
+  slider('nfadeX', N.fadeX, `${N.fadeX}%`); slider('nfadeS', N.fadeStr, `${N.fadeStr}%`); slider('ndim', N.dim, `${N.dim}%`);
+  slider('nsize', N.size, `${N.size}px`); slider('nwidth', N.width, `${N.width}px`); slider('ntexty', N.textY, px(N.textY));
+  $('nauto').checked = N.auto; $('nsizeRow').hidden = N.auto; $('nsrcOn').checked = N.srcOn; $('nsrc').value = N.src; $('ncolor').value = N.color; $('nbgClear').hidden = !N.bg;
   $('cfade').checked = S.card.fade; $('bgClear').hidden = !S.card.bg;
   slider('tbold', st.bAdj || 0, `${(st.bAdj || 0) / 10}`); slider('tls', st.lAdj || 0, `${(st.lAdj || 0) / 10}`); slider('tpos', st.textY, px(st.textY)); slider('size', Math.round(st.scale * 100), `${Math.round(st.scale * 100)}%`);
   slider('tsh', st.sh || 0, `${st.sh || 0}%`);
   $('textOn').checked = st.textOn;
-  syncFx?.(); syncTop?.();
+  syncFx?.();
   markFonts();
   syncLayers();
 }
@@ -244,8 +250,7 @@ const edit = (key, value) => { if (!S.sel) return; S.sel[key] = value; syncLayer
 async function loadFile(file) {
   if (!file || S.busy) return;
   const isVideo = file.type.startsWith('video') || /\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name);
-  if (isVideo && S.mode === 'kartu') return toast('Template Kartu Foto cuma untuk foto.');
-  if (isVideo && S.slides.length > 1) return toast('Seri cuma untuk foto. Pakai foto di slide ini.');
+  if (isVideo && photoOnly()) return toast('Template ini cuma untuk foto.');
   const url = URL.createObjectURL(file), id = ++S.loadId;
   toast('Memuat…');
   try {
@@ -265,7 +270,7 @@ async function loadFile(file) {
     const [w, h] = mediaSize();
     if (S.mode === 'hitam' && w > h) setTemplate('blur'); else { resetPosition(); syncUI(); refresh(); }
     if (isVideo) { el.onseeked = () => { if (!S.busy) render(); }; el.currentTime = Math.min(.05, el.duration / 2); }
-    $('toast').hidden = true; syncTop?.();
+    $('toast').hidden = true;
   } catch { URL.revokeObjectURL(url); toast('File tidak bisa dibuka. Coba MP4, JPG, atau PNG.'); }
 }
 
@@ -325,10 +330,9 @@ async function currentFrame() {
 async function doExport(still) {
   if (S.busy) return;
   if (!S.media) return say('Belum ada video atau foto. Pilih dulu di menu Editor.', true);
-  if (S.mode === 'kartu' && S.kind === 'video') return say('Kartu Foto butuh foto, bukan video.', true);
-  const series = S.slides.length > 1 && !still;
-  const video = (S.kind === 'video' && !still) || series;
-  S.busy = true; S.cancel = false; S.media.pause?.(); stopSeri?.();
+  if (photoOnly() && S.kind === 'video') return say('Template ini butuh foto, bukan video.', true);
+  const video = S.kind === 'video' && !still;
+  S.busy = true; S.cancel = false; S.media.pause?.();
   $('export').disabled = $('frame').disabled = true;
   let lock = null;
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
@@ -336,7 +340,7 @@ async function doExport(still) {
     drawText();
     if (video) {
       $('progress').hidden = false; $('bar').value = 0;
-      const out = series ? await exportSeriesNow() : await exportVideo();
+      const out = await exportVideo();
       if (!out) return say('Dibatalkan.');
       addResult(out.blob, `clip-${stamp()}.mp4`, out.note); logHist?.(`clip-${stamp()}.mp4`, out.blob.size);
     } else { say('Membuat gambar…'); const img = await stillImage(); addResult(img, `clip-${stamp()}.png`); logHist?.(`clip-${stamp()}.png`, img.size); }
@@ -353,11 +357,11 @@ let drag = null, pinch = null;
 const fingers = new Map();
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
 const toCanvas = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-const zoomNow = () => S.tool === 'tambah' ? S.sel?.size : S.mode === 'blur' ? S.zoom : S.mode === 'kartu' ? S.card.zoom : null;
+const zoomNow = () => S.tool === 'tambah' ? S.sel?.size : S.mode === 'blur' ? S.zoom : S.mode === 'kartu' ? S.card.zoom : S.mode === 'berita' ? S.news.zoom : null;
 function applyZoom(v) {
   if (S.tool === 'tambah') return edit('size', Math.max(+$('lsize').min, Math.min(+$('lsize').max, v)));
   if (S.mode === 'blur') return setZoom(v);
-  S.card.zoom = Math.max(1, Math.min(3, v)); syncUI(); render();
+  (S.mode === 'berita' ? S.news : S.card).zoom = Math.max(1, Math.min(3, v)); syncUI(); render();
 }
 canvas.onpointerdown = e => {
   if (S.busy) return;
@@ -371,7 +375,10 @@ canvas.onpointerdown = e => {
     const L = S.sel; if (!L) return;
     const x = L.x, y = L.y; move = (dx, dy) => { L.x = Math.max(0, Math.min(W, x + dx)); L.y = Math.max(0, Math.min(H, y + dy)); render(); };
   } else if (S.tool === 'teks') {
-    const v = T().textY; move = (dx, dy) => { T().textY = Math.round(Math.max(-1050, Math.min(650, v + dy))); syncUI(); refresh(); };
+    if (S.mode === 'berita') { const v = S.news.textY; move = (dx, dy) => { S.news.textY = Math.round(Math.max(-500, Math.min(500, v + dy))); syncUI(); render(); }; }
+    else { const v = T().textY; move = (dx, dy) => { T().textY = Math.round(Math.max(-1050, Math.min(650, v + dy))); syncUI(); refresh(); }; }
+  } else if (S.mode === 'berita') {
+    const { x, y } = S.news; move = (dx, dy) => { S.news.x = x + dx; S.news.y = y + dy; render(); };
   } else if (S.mode === 'kartu') {
     const { x, y } = S.card; move = (dx, dy) => { S.card.x = x + dx; S.card.y = y + dy; render(); };
   } else if (S.mode === 'hitam' && S.tool === 'atur') {
@@ -411,11 +418,31 @@ range('black', v => { S.blackY = v; syncUI(); render(); });
 range('czoom', v => { S.card.zoom = v / 100; syncUI(); render(); });
 range('cblur', v => { S.card.blur = v; syncUI(); render(); });
 range('cshadow', v => { S.card.shadow = v; syncUI(); render(); });
+range('cfadeY', v => { S.card.fadeY = v; syncUI(); render(); });
+range('cheadFade', v => { S.card.headFade = v; syncUI(); render(); });
+const N = () => S.news;
+range('nzoom', v => { N().zoom = v / 100; syncUI(); render(); });
+range('nblur', v => { N().blur = v; syncUI(); render(); });
+range('nshadow', v => { N().shadow = v; syncUI(); render(); });
+range('ndimbg', v => { N().bgDim = v; syncUI(); render(); });
+range('nfadeX', v => { N().fadeX = v; syncUI(); render(); });
+range('nfadeS', v => { N().fadeStr = v; syncUI(); render(); });
+range('ndim', v => { N().dim = v; syncUI(); render(); });
+range('nsize', v => { N().size = v; syncUI(); render(); });
+range('nwidth', v => { N().width = v; syncUI(); render(); });
+range('ntexty', v => { N().textY = v; syncUI(); render(); });
+on('nauto', 'change', () => { N().auto = $('nauto').checked; syncUI(); render(); });
+on('nsrcOn', 'change', () => { N().srcOn = $('nsrcOn').checked; render(); });
+on('nsrc', 'input', () => { N().src = $('nsrc').value; render(); });
+on('ncolor', 'input', () => { N().color = $('ncolor').value; render(); });
+pickFile('nbgFile', async f => { try { N().bg = await createImageBitmap(f); syncUI(); render(); } catch { toast('Foto latar tidak bisa dibuka.'); } });
+on('nbgClear', 'click', () => { N().bg = null; syncUI(); render(); });
+on('nreset', 'click', () => { Object.assign(S.news, { zoom: 1, x: 0, y: 0, blur: 90, shadow: 85, bgDim: 35, fadeX: 30, fadeStr: 100, dim: 70, auto: true, size: 40, width: 470, textY: 0, color: '#d4d4d4' }); syncUI(); render(); });
 on('cfade', 'change', () => { S.card.fade = $('cfade').checked; render(); });
 pickFile('bgFile', async f => { try { S.card.bg = await createImageBitmap(f); syncUI(); render(); } catch { toast('Foto latar tidak bisa dibuka.'); } });
 on('bgClear', 'click', () => { S.card.bg = null; syncUI(); render(); });
 on('aturReset', 'click', () => {
-  Object.assign(S, { blur: 100, shadow: 50, blackY: 0 }); Object.assign(S.card, { blur: 90, shadow: 85, fade: true });
+  Object.assign(S, { blur: 100, shadow: 50, blackY: 0 }); Object.assign(S.card, { blur: 90, shadow: 85, fade: true, fadeY: 0, headFade: 90 });
   resetPosition(); syncUI(); render();
 });
 

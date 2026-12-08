@@ -8,8 +8,8 @@ const GEO = {
 };
 const REF_SHIFT = -382;
 const CARD = { x: 150, y: 446, w: 780, h: 966 }, PHOTO = { x: 153, y: 554, w: 774, h: 568 };
-const ACCENT = { hitam: '#0388FD', blur: '#0388FD', kartu: '#03A0FC' };
-const NAMES = { hitam: 'Judul Hitam', blur: 'Blur Video', kartu: 'Kartu Foto' };
+const ACCENT = { hitam: '#0388FD', blur: '#0388FD', kartu: '#03A0FC', berita: '#03A0FC' };
+const NAMES = { hitam: 'Judul Hitam', blur: 'Blur Video', kartu: 'Kartu Foto', berita: 'Kutipan Berita' };
 const $ = id => document.getElementById(id);
 const canvas = $('stage'), ctx = canvas.getContext('2d', { alpha: false });
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -24,11 +24,13 @@ const S = {
   t: {
     hitam: tpl('BROKER BODONG ATAU LEGAL?\nTONTON 1 MENIT BISA SELAMATKAN\nTABUNGAN MASA DEPANMU.', true),
     blur: tpl('TULIS JUDUL DI SINI', false),
-    kartu: tpl("INI DIA CARANYA\nAGAR SA'AT PUASA\nGAK MUDAH LEMAS", true)
+    kartu: tpl("INI DIA CARANYA\nAGAR SA'AT PUASA\nGAK MUDAH LEMAS", true),
+    berita: tpl('Tempel paragraf berita di sini. Teks akan otomatis dipotong per baris dan diperbesar sampai pas dengan foto.', true)
   },
-  card: { zoom: 1, x: 0, y: 0, blur: 90, shadow: 85, fade: true, bg: null },
+  news: { zoom: 1, x: 0, y: 0, blur: 90, shadow: 85, bgDim: 35, fadeX: 30, fadeStr: 100, dim: 70, auto: true, size: 40, width: 470, textY: 0, color: '#d4d4d4', srcOn: true, src: 'sumber : beritajatim.com', top: 438, bg: null },
+  card: { zoom: 1, x: 0, y: 0, blur: 90, shadow: 85, fade: true, fadeY: 0, headFade: 90, bg: null },
   brand: { name: 'clips_dixz', avatar: null, header: false, center: false },
-  crop: null, rot: 0, flip: false, fx: { ...FX0 }, dur: 3, trans: 'fade', kb: 'in', slides: [], cur: 0, music: null, musicVol: 80,
+  crop: null, rot: 0, flip: false, fx: { ...FX0 }, 
   layers: [], sel: null, bitrate: 10_000_000, tool: 'media', page: 'template', busy: false, cancel: false, loadId: 0
 };
 const T = () => S.t[S.mode];
@@ -62,6 +64,7 @@ function drawLine(g, line, cx, base, size, color, o) {
 function drawText() {
   const g = textLayer.getContext('2d'), t = tmp.getContext('2d'), G = GEO[S.mode], st = T();
   g.clearRect(0, 0, W, H);
+  if (S.mode === 'berita') return;
   const custom = st.font, font = custom || G.font; // font bawaan = gaya referensi
   t.setTransform(1, 0, 0, 1, 0, 0); t.font = `100px ${font}`;
   const capRatio = t.measureText('H').actualBoundingBoxAscent / 100 || .75;
@@ -192,9 +195,16 @@ function paintCard(g, source) {
     g.restore();
   } else placeholder(g, left, top, width, ph, 'Pilih foto');
   if (c.fade) {
-    const gr = g.createLinearGradient(0, 940, 0, 1122);
+    const fy = c.fadeY || 0, y0 = 940 + fy, y1 = 1122 + fy, gr = g.createLinearGradient(0, y0, 0, y1);
     [[0, 0], [.35, .22], [.62, .65], [.84, .94], [1, 1]].forEach(([p, a]) => gr.addColorStop(p, `rgba(0,0,0,${a})`));
-    g.fillStyle = gr; g.fillRect(left, 940, width, 183);
+    g.save(); g.beginPath(); g.rect(left, top, width, ph); g.clip();
+    g.fillStyle = gr; g.fillRect(left, y0, width, y1 - y0); if (y1 < top + ph) { g.fillStyle = '#000'; g.fillRect(left, y1 - 1, width, top + ph - y1 + 1); }
+    g.restore();
+  }
+  if (S.brand.header && source && c.headFade > 0) { // hitam pudar di bawah header, menyatu dengan foto
+    const len = c.headFade * 2.2, gr = g.createLinearGradient(0, top, 0, top + len);
+    [[0, 1], [.3, .8], [.6, .4], [.85, .12], [1, 0]].forEach(([p, a]) => gr.addColorStop(p, `rgba(0,0,0,${a})`));
+    g.fillStyle = gr; g.fillRect(left, top, width, len);
   }
   if (S.brand.header) {
     circle(g, S.brand.avatar, 215, 499, 32);
@@ -202,6 +212,84 @@ function paintCard(g, source) {
     g.fillText(S.brand.name, 266, 500, 560); g.textBaseline = 'alphabetic';
   }
   if (S.brand.center) circle(g, S.brand.avatar, 539, 1085, 71);
+}
+
+
+/* ---------- template 4: kutipan berita ---------- */
+const NEWS_FONT = 'FLora, Georgia, serif';
+// pecah paragraf jadi baris rata: cari jumlah baris paling sedikit, lalu seimbangkan panjangnya
+function wrapBalanced(t, text, maxW) {
+  const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const w = s => t.measureText(s).width;
+  let n = 0, cur = '';
+  for (const x of words) { const nx = cur ? cur + ' ' + x : x; if (cur && w(nx) > maxW) { n++; cur = x; } else cur = nx; }
+  n++;
+  // DP: minimalkan jumlah kuadrat sisa lebar, dengan n baris
+  const N = words.length, pre = [''];
+  const seg = (i, j) => words.slice(i, j).join(' ');
+  const INF = 1e18, best = Array.from({ length: n + 1 }, () => Array(N + 1).fill(INF)), from = Array.from({ length: n + 1 }, () => Array(N + 1).fill(0));
+  best[0][0] = 0;
+  for (let k = 1; k <= n; k++) for (let j = 1; j <= N; j++) for (let i = k - 1; i < j; i++) {
+    if (best[k - 1][i] >= INF) continue;
+    const lw = w(seg(i, j)); if (lw > maxW && j - i > 1) continue;
+    const cost = best[k - 1][i] + (k === n ? 0 : (maxW - lw) ** 2) + (k === n ? (maxW - lw) ** 2 * .15 : 0);
+    if (cost < best[k][j]) { best[k][j] = cost; from[k][j] = i; }
+  }
+  if (best[n][N] >= INF) return words.reduce((r, x) => { const l = r[r.length - 1]; if (l && w(l + ' ' + x) <= maxW) r[r.length - 1] = l + ' ' + x; else r.push(x); return r; }, []);
+  const out = []; let j = N;
+  for (let k = n; k >= 1; k--) { const i = from[k][j]; out.unshift(seg(i, j)); j = i; }
+  return out;
+}
+function newsLayout(g) {
+  const n = S.news, st = S.t.berita, top = n.top, bot = top + 1042 - 70, maxH = bot - top - 60;
+  const text = st.text.trim() ? st.text : ' ';
+  const fit = size => { g.font = `700 ${size}px ${NEWS_FONT}`; const rows = wrapBalanced(g, text, n.width); return { size, rows, h: rows.length * size * 1.3 }; };
+  if (!n.auto) return fit(n.size);
+  let lo = 18, hi = 52, res = fit(lo);
+  while (lo <= hi) { const mid = (lo + hi) >> 1, r = fit(mid); if (r.h <= maxH) { res = r; lo = mid + 1; } else hi = mid - 1; }
+  return res;
+}
+function paintBerita(g, source) {
+  const n = S.news, top = n.top, ph = 1042, back = n.bg || source;
+  if (back) { g.filter = fxFilter(); g.drawImage(blurredBg(back, n.blur), 0, 0, W, H); g.filter = 'none'; }
+  else { g.fillStyle = '#232a3a'; g.fillRect(0, 0, W, H); }
+  if (n.bgDim) { g.fillStyle = `rgba(0,0,0,${n.bgDim / 100})`; g.fillRect(0, 0, W, H); }
+  dropShadow(g, 0, top, W, ph, n.shadow, 3, 50);
+  g.fillStyle = '#000'; g.fillRect(0, top, W, ph);
+  if (source) {
+    const [mw, mh] = sizeOf(source), k = Math.max(W / mw, ph / mh) * n.zoom, w = mw * k, h = mh * k;
+    n.x = Math.max(-(w - W) / 2, Math.min((w - W) / 2, n.x)); n.y = Math.max(-(h - ph) / 2, Math.min((h - ph) / 2, n.y));
+    g.save(); g.beginPath(); g.rect(0, top, W, ph); g.clip();
+    g.filter = fxFilter(); g.drawImage(source, (W - w) / 2 + n.x, top + (ph - h) / 2 + n.y, w, h); g.filter = 'none';
+    g.restore();
+  } else placeholder(g, 0, top, W, ph, 'Pilih foto');
+  // sisi kanan memudar ke hitam
+  if (n.fadeStr) {
+    const x0 = W * n.fadeX / 100, gr = g.createLinearGradient(x0, 0, W, 0), a = n.fadeStr / 100;
+    [[0, 0], [.25, .3], [.5, .72], [.75, .95], [1, 1]].forEach(([p, v]) => gr.addColorStop(p, `rgba(0,0,0,${v * a})`));
+    g.fillStyle = gr; g.fillRect(x0, top, W - x0, ph);
+  }
+  // hitam tambahan di belakang teks supaya sisi kanan tidak terlalu terang
+  if (n.dim) {
+    const gr = g.createLinearGradient(0, top, 0, top + ph);
+    [[0, .15], [.5, .45], [1, .6]].forEach(([p, v]) => gr.addColorStop(p, `rgba(0,0,0,${v * n.dim / 100})`));
+    const x0 = W * .42, hg = g.createLinearGradient(x0, 0, W * .62, 0); hg.addColorStop(0, 'rgba(0,0,0,0)'); hg.addColorStop(1, 'rgba(0,0,0,1)');
+    const m = mk(W, ph), mg = m.getContext('2d'); mg.fillStyle = gr; mg.translate(0, -top); mg.fillRect(0, top, W, ph); mg.setTransform(1, 0, 0, 1, 0, 0);
+    mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = hg; mg.fillRect(0, 0, W, ph);
+    g.drawImage(m, 0, top);
+  }
+  if (S.t.berita.textOn) {
+    const L = newsLayout(g), right = 997, lh = L.size * 1.3, y0 = top + (ph - 70) / 2 - L.rows.length * lh / 2 + n.textY;
+    g.save(); g.font = `700 ${L.size}px ${NEWS_FONT}`; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillStyle = n.color; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+    L.rows.forEach((r, i) => g.fillText(r, right, y0 + L.size + i * lh));
+    g.restore();
+  }
+  if (n.srcOn && n.src) {
+    g.save(); g.font = `700 24px ${NEWS_FONT}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 6; g.fillText(n.src, 28, top + ph - 24, 640); g.restore();
+  }
 }
 
 /* ---------- elemen tambahan ---------- */
@@ -247,40 +335,19 @@ function paintLayers(g) {
   }
 }
 
-/* ---------- seri: gabung beberapa slide jadi satu video ---------- */
-const TRANS_T = .45;
-function compose(g, cvs, metas, t) {
-  let s = 0, i = 0;
-  for (; i < metas.length - 1; i++) { if (t < s + metas[i].dur) break; s += metas[i].dur; }
-  const m = metas[i], nx = metas[i + 1], local = Math.max(0, t - s);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  const kb = (c, mm, prog) => {
-    const k = mm.kb === 'in' ? 1 + .08 * Math.min(1, prog) : mm.kb === 'out' ? 1.08 - .08 * Math.min(1, prog) : 1;
-    g.save(); g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-W / 2, -H / 2); g.drawImage(c, 0, 0); g.restore();
-  };
-  const win = nx && nx.trans !== 'cut' ? TRANS_T : 0;
-  kb(cvs[i], m, local / m.dur);
-  if (nx && win && local > m.dur - win) {
-    const p = (local - (m.dur - win)) / win, e = p * p * (3 - 2 * p);
-    if (nx.trans === 'fade') { g.globalAlpha = e; kb(cvs[i + 1], nx, 0); g.globalAlpha = 1; }
-    else if (nx.trans === 'slide') { g.save(); g.translate((1 - e) * W, 0); kb(cvs[i + 1], nx, 0); g.restore(); }
-    else if (nx.trans === 'zoom') { const k = 1.3 - .3 * e; g.save(); g.globalAlpha = e; g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-W / 2, -H / 2); g.drawImage(cvs[i + 1], 0, 0); g.restore(); }
-  } else if (nx && nx.trans === 'cut' && local >= m.dur) kb(cvs[i + 1], nx, 0);
-}
-
 function render(g = ctx, source = S.media) {
   g.imageSmoothingQuality = 'high';
   g.fillStyle = BG; g.fillRect(0, 0, W, H);
   if (!S.media) source = null;
   buffers = g === ctx ? previewBuffers : outputBuffers;
   source = cropped(source);
-  ({ hitam: paintHitam, blur: paintBlur, kartu: paintCard })[S.mode](g, source);
+  ({ hitam: paintHitam, blur: paintBlur, kartu: paintCard, berita: paintBerita })[S.mode](g, source);
   if (S.fx && S.fx.vig) {
     const gr = g.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .78);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${S.fx.vig / 100 * .85})`);
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
   }
-  if (T().textOn) {
+  if (S.mode !== 'berita' && T().textOn) {
     const sh = T().sh || 0;
     if (sh) { g.save(); g.shadowColor = `rgba(0,0,0,${Math.min(.95, sh / 100 + .2)})`; g.shadowBlur = sh * .5; g.shadowOffsetY = sh * .12; g.drawImage(textLayer, 0, 0); g.restore(); }
     else g.drawImage(textLayer, 0, 0);
